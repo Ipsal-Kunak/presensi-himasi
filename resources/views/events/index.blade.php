@@ -10,9 +10,14 @@
             <h3 class="text-lg sm:text-xl font-bold text-white">Daftar Kegiatan Organisasi</h3>
             <p class="text-xs text-slate-400">Buat kegiatan & kelola sesi QR Code presensi</p>
         </div>
-        <a href="{{ route('events.create') }}" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-calendar-plus"></i> Buat Kegiatan Baru
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('events.calendar') }}" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs border border-slate-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-calendar-days text-indigo-400"></i> Mode Kalender
+            </a>
+            <a href="{{ route('events.create') }}" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-calendar-plus"></i> Buat Kegiatan Baru
+            </a>
+        </div>
     </div>
 
     <div class="bg-slate-950/60 border border-slate-800 rounded-2xl overflow-hidden backdrop-blur-md">
@@ -57,7 +62,10 @@
                             </td>
                             <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('events.qr', $event->id) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/40 transition">
-                                    <i class="fa-solid fa-qrcode mr-1"></i> Tampilkan QR
+                                    <i class="fa-solid fa-qrcode mr-1"></i> Display QR
+                                </a>
+                                <a href="{{ route('events.scanner', $event->id) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600/20 text-purple-300 border border-purple-500/30 hover:bg-purple-600/40 transition">
+                                    <i class="fa-solid fa-camera mr-1"></i> Scanner Panitia
                                 </a>
                                 <a href="{{ route('events.export', $event->id) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition">
                                     <i class="fa-solid fa-file-excel mr-1"></i> Excel

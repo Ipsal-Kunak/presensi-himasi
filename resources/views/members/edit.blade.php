@@ -8,9 +8,29 @@
     <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-6 backdrop-blur-md">
         <h3 class="text-lg font-bold text-white mb-6">Formulir Perbarui Anggota</h3>
 
-        <form action="{{ route('members.update', $member->id) }}" method="POST" class="space-y-4">
+        <form action="{{ route('members.update', $member->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
+
+            <div>
+                <label for="photo" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Foto Profil / Kartu ID</label>
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center text-indigo-400 font-extrabold text-lg">
+                        @if($member->photo)
+                            <img src="{{ asset('storage/' . $member->photo) }}" alt="Foto Anggota" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr($member->user?->name ?? 'A', 0, 1)) }}
+                        @endif
+                    </div>
+                    <div class="flex-1">
+                        <input type="file" name="photo" id="photo" accept="image/*" class="w-full px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+                        <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika tidak ingin mengubah foto profil.</p>
+                    </div>
+                </div>
+                @error('photo')
+                    <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -30,19 +50,11 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="nim" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">NIM (Nomor Induk Mahasiswa)</label>
                     <input type="text" name="nim" id="nim" value="{{ old('nim', $member->nim) }}" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 text-sm">
                     @error('nim')
-                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="kode_presensi" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Kode Presensi (3 Angka)</label>
-                    <input type="text" name="kode_presensi" id="kode_presensi" maxlength="3" value="{{ old('kode_presensi', $member->kode_presensi) }}" placeholder="001" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 text-sm font-mono tracking-widest">
-                    @error('kode_presensi')
                         <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

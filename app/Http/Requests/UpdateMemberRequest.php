@@ -22,9 +22,9 @@ class UpdateMemberRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $userId],
             'password' => ['nullable', 'string', 'min:8'],
             'division_id' => ['required', 'exists:divisions,id'],
-            'kode_presensi' => ['nullable', 'string', 'size:3', 'unique:members,kode_presensi,' . $memberId],
             'nim' => ['required', 'string', 'max:50', 'unique:members,nim,' . $memberId],
             'phone' => ['nullable', 'string', 'max:20'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'status' => ['required', 'in:aktif,alumni,non-aktif'],
         ];
     }

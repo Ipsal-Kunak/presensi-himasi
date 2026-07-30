@@ -7,7 +7,6 @@ use App\Models\Division;
 use App\Models\Event;
 use App\Models\Member;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -17,6 +16,12 @@ class DashboardController extends Controller
         $totalEvents = Event::count();
         $totalMembers = Member::where('status', 'aktif')->count();
         $totalAttendances = Attendance::count();
+
+        // Status breakdown
+        $totalHadir = Attendance::where('status', 'hadir')->count();
+        $totalTerlambat = Attendance::where('status', 'terlambat')->count();
+        $totalIzin = Attendance::where('status', 'izin')->count();
+        $totalAlpha = Attendance::where('status', 'alpha')->count();
 
         // Calculate overall attendance rate percentage
         $possibleTotal = $totalEvents * max($totalMembers, 1);
@@ -39,14 +44,28 @@ class DashboardController extends Controller
         $chartLabels = $divisions->pluck('name');
         $chartData = $divisions->pluck('attendances_count');
 
+        // Top 5 Most Active Members
+        $topMembers = Member::with(['user', 'division'])
+            ->withCount(['attendances' => function ($q) {
+                $q->where('status', 'hadir');
+            }])
+            ->orderByDesc('attendances_count')
+            ->take(5)
+            ->get();
+
         return view('dashboard', compact(
             'totalEvents',
             'totalMembers',
             'totalAttendances',
+            'totalHadir',
+            'totalTerlambat',
+            'totalIzin',
+            'totalAlpha',
             'overallRate',
             'recentEvents',
             'chartLabels',
-            'chartData'
+            'chartData',
+            'topMembers'
         ));
     }
 
@@ -63,6 +82,10 @@ class DashboardController extends Controller
             $query->whereHas('member', function ($q) use ($request) {
                 $q->where('division_id', $request->division_id);
             });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
         }
 
         if ($request->filled('start_date')) {

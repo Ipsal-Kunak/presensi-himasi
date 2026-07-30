@@ -103,21 +103,6 @@
                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 transition">
                     </div>
                 </div>
-
-                <!-- Kode Presensi 3 Angka -->
-                <div>
-                    <label for="kode_presensi" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                        Kode Presensi (3 Angka)
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                            <i class="fa-solid fa-key text-sm"></i>
-                        </div>
-                        <input type="text" name="kode_presensi" id="kode_presensi" maxlength="3" pattern="[0-9]{3}" inputmode="numeric" value="{{ old('kode_presensi', $prefilled_code) }}" placeholder="cth: 003"
-                               class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs sm:text-sm font-mono tracking-widest focus:outline-none focus:border-indigo-500 transition">
-                    </div>
-                    <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika ingin dibuatkan otomatis oleh sistem.</p>
-                </div>
             </div>
 
             <!-- Email -->

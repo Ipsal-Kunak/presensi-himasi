@@ -20,7 +20,23 @@ class AttendanceController extends Controller
 {
     public function show(string $qr_token): View
     {
-        $event = Event::where('qr_token', $qr_token)->firstOrFail();
+        $event = Event::where('qr_token', $qr_token)->first();
+        if (!$event) {
+            // Find event matching dynamic time-based token if any
+            $allActiveEvents = Event::where('start_time', '<=', now())->where('end_time', '>=', now())->get();
+            $qrService = new \App\Services\QRCodeService();
+            foreach ($allActiveEvents as $ev) {
+                if ($qrService->verifyTimeBasedQrToken($ev, $qr_token)) {
+                    $event = $ev;
+                    break;
+                }
+            }
+        }
+
+        if (!$event) {
+            $event = Event::where('qr_token', $qr_token)->firstOrFail();
+        }
+
         $user = Auth::user();
         $member = $user ? $user->member : null;
         $alreadyAttended = false;
@@ -41,30 +57,27 @@ class AttendanceController extends Controller
 
     public function submit(Request $request, string $qr_token, AttendanceService $attendanceService): RedirectResponse
     {
-        $event = Event::where('qr_token', $qr_token)->firstOrFail();
+        $event = Event::where('qr_token', $qr_token)->first();
+        if (!$event) {
+            $allActiveEvents = Event::where('start_time', '<=', now())->where('end_time', '>=', now())->get();
+            $qrService = new \App\Services\QRCodeService();
+            foreach ($allActiveEvents as $ev) {
+                if ($qrService->verifyTimeBasedQrToken($ev, $qr_token)) {
+                    $event = $ev;
+                    break;
+                }
+            }
+        }
+
+        if (!$event) {
+            $event = Event::where('qr_token', $qr_token)->firstOrFail();
+        }
 
         $user = Auth::user();
         $member = null;
 
         if ($user && $user->member) {
             $member = $user->member;
-        } elseif ($request->filled('kode_presensi')) {
-            $rawCode = trim($request->input('kode_presensi'));
-            $formattedCode = str_pad($rawCode, 3, '0', STR_PAD_LEFT);
-
-            // Search by 3-digit presensi code, or last 3 digits of NIM as fallback
-            $member = Member::where('kode_presensi', $formattedCode)
-                ->orWhere('kode_presensi', $rawCode)
-                ->orWhere('nim', 'LIKE', '%' . $rawCode)
-                ->first();
-
-            if (! $member) {
-                return redirect()->back()
-                    ->withInput()
-                    ->with('error', "Data anggota dengan kode presensi '{$rawCode}' tidak ditemukan di database.")
-                    ->with('show_register_link', true)
-                    ->with('unregistered_code', $rawCode);
-            }
         } elseif ($request->filled('member_id')) {
             $request->validate([
                 'member_id' => ['required', 'exists:members,id'],
@@ -72,19 +85,37 @@ class AttendanceController extends Controller
             $member = Member::findOrFail($request->member_id);
         } else {
             return redirect()->back()
-                ->with('error', 'Silakan masukkan 3 digit Kode Presensi Anda.');
+                ->withInput()
+                ->with('error', 'Silakan login sebagai anggota atau pilih nama anggota Anda.');
         }
 
+        $request->validate([
+            'pin_3digit' => ['required', 'string', 'size:3'],
+        ], [
+            'pin_3digit.required' => 'Silakan masukkan 3 digit PIN yang tampil di layar proyektor.',
+            'pin_3digit.size' => 'PIN presensi harus persis 3 digit.',
+        ]);
+
+        $latitude = $request->filled('latitude') ? (float) $request->input('latitude') : null;
+        $longitude = $request->filled('longitude') ? (float) $request->input('longitude') : null;
+        $pin3Digit = trim($request->input('pin_3digit'));
+
         try {
-            $attendanceService->recordAttendance($event, $member, $request->input('status', 'hadir'));
+            $attendance = $attendanceService->recordAttendance(
+                $event,
+                $member,
+                $request->input('status', 'hadir'),
+                $latitude,
+                $longitude,
+                $pin3Digit
+            );
 
-            // Refresh event token from DB as recordAttendance regenerates it
-            $event->refresh();
-
+            $statusText = ucfirst($attendance->status);
             return redirect()->route('presensi.show', $event->qr_token)
-                ->with('success', 'Presensi berhasil dicatat untuk ' . ($member->user?->name ?? 'Anggota') . '! (Kode Presensi: ' . ($member->kode_presensi ?? 'N/A') . ')');
+                ->with('success', "Presensi ({$statusText}) berhasil dicatat untuk " . ($member->user?->name ?? 'Anggota') . '! (Kode Presensi: ' . ($member->kode_presensi ?? 'N/A') . ')');
         } catch (Exception $e) {
             return redirect()->back()
+                ->withInput()
                 ->with('error', $e->getMessage());
         }
     }
@@ -145,14 +176,17 @@ class AttendanceController extends Controller
             $event = Event::where('qr_token', $qrToken)->first();
             if ($event && $event->isActive()) {
                 try {
-                    $attendanceService->recordAttendance($event, $member);
+                    $lat = $request->filled('latitude') ? (float) $request->input('latitude') : null;
+                    $lng = $request->filled('longitude') ? (float) $request->input('longitude') : null;
+
+                    $attendanceService->recordAttendance($event, $member, 'hadir', $lat, $lng);
                     $event->refresh();
 
                     return redirect()->route('presensi.show', $event->qr_token)
                         ->with('success', "Selamat, data Anda ({$request->name}) telah tersimpan di database dengan Kode Presensi {$kodePresensi} dan presensi Anda berhasil dicatat!");
                 } catch (Exception $e) {
                     return redirect()->route('presensi.show', $event->qr_token)
-                        ->with('success', "Data Anda ({$request->name}) berhasil disimpan ke database (Kode: {$kodePresensi}). " . $e->getMessage());
+                        ->with('success', "Data Anda ({$request->name}) berhasil disimpan ke database (Kode: {$kodePresensi}). Namun presensi gagal: " . $e->getMessage());
                 }
             }
         }

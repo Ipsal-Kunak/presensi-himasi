@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,8 +42,22 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/events/{event}/attendance-count', [EventController::class, 'attendanceCount'])->name('events.attendance-count');
     Route::get('/events/{event}/export', [EventController::class, 'exportExcel'])->name('events.export');
 
-    // Attendance History
+    // Live Panitia Gate Scanner
+    Route::get('/events/{event}/scanner', [EventController::class, 'showScanner'])->name('events.scanner');
+    Route::post('/events/{event}/scan', [EventController::class, 'submitScan'])->name('events.scanner.submit');
+
+    // Attendance History & Calendar
+    Route::get('/events-calendar', [EventController::class, 'calendar'])->name('events.calendar');
     Route::get('/history', [DashboardController::class, 'history'])->name('history.index');
+
+    // Member Card View for Admin
+    Route::get('/members/{member}/card', [MemberController::class, 'card'])->name('members.card');
+});
+
+// Member Authenticated Routes
+Route::middleware(['auth', 'role:anggota'])->prefix('member')->group(function () {
+    Route::get('/dashboard', [MemberDashboardController::class, 'index'])->name('member.dashboard');
+    Route::get('/card', [MemberDashboardController::class, 'card'])->name('member.card');
 });
 
 // Profile Routes (Breeze default)

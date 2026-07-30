@@ -18,9 +18,9 @@ class StoreMemberRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'division_id' => ['required', 'exists:divisions,id'],
-            'kode_presensi' => ['nullable', 'string', 'size:3', 'unique:members,kode_presensi'],
             'nim' => ['required', 'string', 'max:50', 'unique:members,nim'],
             'phone' => ['nullable', 'string', 'max:20'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'status' => ['required', 'in:aktif,alumni,non-aktif'],
         ];
     }

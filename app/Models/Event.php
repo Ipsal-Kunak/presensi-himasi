@@ -20,11 +20,19 @@ class Event extends Model
         'end_time',
         'qr_token',
         'created_by',
+        'latitude',
+        'longitude',
+        'radius_meters',
+        'is_geofence_active',
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'latitude' => 'float',
+        'longitude' => 'float',
+        'radius_meters' => 'integer',
+        'is_geofence_active' => 'boolean',
     ];
 
     public function creator(): BelongsTo
