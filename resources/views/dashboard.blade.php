@@ -37,7 +37,7 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-center text-xs text-purple-400 font-medium">
-                    <span>Pengurus & Anggota Inti HIMASI</span>
+                    <span>Pengurus harian & Anggota Inti HIMASI</span>
                 </div>
             </div>
 
