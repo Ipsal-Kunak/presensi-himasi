@@ -31,9 +31,9 @@
 
         <!-- Badges -->
         <div class="flex flex-wrap justify-center items-center gap-2 mb-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border {{ $event->isActive() ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30' }}">
-                <span class="w-2.5 h-2.5 rounded-full {{ $event->isActive() ? 'bg-emerald-400 animate-ping' : 'bg-rose-400' }}"></span>
-                {{ $event->isActive() ? 'SESI PRESENSI AKTIF' : 'KEGIATAN NON-AKTIF' }}
+            <div id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border {{ $event->isActive() ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30' }}">
+                <span id="statusPing" class="w-2.5 h-2.5 rounded-full {{ $event->isActive() ? 'bg-emerald-400 animate-ping' : 'bg-rose-400' }}"></span>
+                <span id="statusText">{{ $event->isActive() ? 'SESI PRESENSI AKTIF' : 'KEGIATAN NON-AKTIF' }}</span>
             </div>
 
             <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30">
@@ -160,6 +160,21 @@
                     if (data && data.qr_token && data.qr_token !== currentToken && data.qr_svg) {
                         currentToken = data.qr_token;
                         qrContainer.innerHTML = data.qr_svg;
+                    }
+                    if (data && data.is_active !== undefined) {
+                        const statusBadge = document.getElementById('statusBadge');
+                        const statusPing = document.getElementById('statusPing');
+                        const statusText = document.getElementById('statusText');
+                        if (statusBadge && statusPing && statusText) {
+                            if (data.is_active) {
+                                statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+                                statusPing.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                            } else {
+                                statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border bg-rose-500/10 text-rose-400 border-rose-500/30';
+                                statusPing.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+                            }
+                            statusText.innerText = data.is_active_text || (data.is_active ? 'SESI PRESENSI AKTIF' : 'KEGIATAN NON-AKTIF');
+                        }
                     }
                 })
                 .catch(err => console.log('Polling fetch error:', err));

@@ -151,6 +151,8 @@ class EventController extends Controller
             'remaining_seconds' => $remainingSeconds,
             'qr_svg' => $qrSvg,
             'updated_at' => now()->format('H:i:s'),
+            'is_active' => $event->isActive(),
+            'is_active_text' => $event->isActive() ? 'SESI PRESENSI AKTIF' : 'KEGIATAN NON-AKTIF',
         ]);
     }
 
